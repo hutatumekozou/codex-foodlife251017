@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賞味期限管理アプリ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>賞味期限管理</h1>
+        
+        <div class="input-section">
+            <div class="input-row">
+                <input type="text" id="foodName" placeholder="食材名" class="input-field">
+                <select id="storageLocation" class="input-field">
+                    <option value="">保存場所を選択</option>
+                    <option value="冷蔵庫">冷蔵庫</option>
+                    <option value="冷凍庫">冷凍庫</option>
+                    <option value="常温">常温</option>
+                    <option value="野菜室">野菜室</option>
+                </select>
+                <input type="number" id="storagePeriod" placeholder="保存期間（日）" class="input-field" min="1">
+                <input type="date" id="expiryDate" class="input-field">
+                <button id="addBtn" class="add-btn">追加</button>
+            </div>
+        </div>
+
+        <div class="food-list">
+            <div class="list-header">
+                <span>食材名</span>
+                <span>保存場所</span>
+                <span>保存期間</span>
+                <span>賞味期限</span>
+                <span>残り日数</span>
+                <span>操作</span>
+            </div>
+            <div id="foodItems" class="list-items">
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
