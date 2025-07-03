@@ -12,7 +12,9 @@
         
         <div class="input-section">
             <div class="input-row">
-                <input type="text" id="foodName" placeholder="食材名" class="input-field">
+                <select id="foodName" class="input-field">
+                    <option value="">食材を選択</option>
+                </select>
                 <select id="storageLocation" class="input-field">
                     <option value="">保存場所を選択</option>
                     <option value="冷蔵庫">冷蔵庫</option>
@@ -21,7 +23,7 @@
                     <option value="野菜室">野菜室</option>
                 </select>
                 <input type="number" id="storagePeriod" placeholder="保存期間（日）" class="input-field" min="1">
-                <input type="date" id="expiryDate" class="input-field">
+                <input type="date" id="expiryDate" class="input-field" placeholder="年/月/日">
                 <button id="addBtn" class="add-btn">追加</button>
             </div>
         </div>
@@ -36,6 +38,29 @@
                 <span>操作</span>
             </div>
             <div id="foodItems" class="list-items">
+            </div>
+        </div>
+
+        <div class="reference-section">
+            <h2>食材の保存期間目安表</h2>
+            <div class="reference-table">
+                <div class="reference-header">
+                    <span>食材料</span>
+                    <span>保存場所</span>
+                    <span>保存期間の目安</span>
+                    <span>操作</span>
+                </div>
+                <div id="referenceItems" class="reference-items">
+                </div>
+            </div>
+            <div class="add-reference-section">
+                <h3>新しい食材を追加</h3>
+                <div class="add-reference-row">
+                    <input type="text" id="referenceName" placeholder="食材名" class="reference-input">
+                    <input type="text" id="referenceLocation" placeholder="保存場所" class="reference-input">
+                    <input type="text" id="referencePeriod" placeholder="保存期間の目安" class="reference-input">
+                    <button id="addReferenceBtn" class="add-reference-btn">追加</button>
+                </div>
             </div>
         </div>
     </div>

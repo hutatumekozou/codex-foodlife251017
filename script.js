@@ -1,26 +1,46 @@
 class FoodExpiryManager {
     constructor() {
-        this.foods = JSON.parse(localStorage.getItem('foods')) || [];
+        this.foods = JSON.parse(localStorage.getItem('foods')) || this.getDefaultFoods();
+        this.references = JSON.parse(localStorage.getItem('references')) || this.getDefaultReferences();
+        
+        // 初期データがない場合は保存
+        if (!localStorage.getItem('references')) {
+            this.saveReferencesToStorage();
+        }
+        if (!localStorage.getItem('foods')) {
+            this.saveToStorage();
+        }
+        
         this.initializeElements();
         this.bindEvents();
+        this.renderReferences(); // 先に目安表をレンダリング
+        this.updateFoodNameOptions(); // その後でプルダウンを更新
         this.render();
         this.updateExpiryStatus();
         setInterval(() => this.updateExpiryStatus(), 86400000);
     }
 
     initializeElements() {
-        this.foodNameInput = document.getElementById('foodName');
+        this.foodNameSelect = document.getElementById('foodName');
         this.storageLocationSelect = document.getElementById('storageLocation');
         this.storagePeriodInput = document.getElementById('storagePeriod');
         this.expiryDateInput = document.getElementById('expiryDate');
         this.addBtn = document.getElementById('addBtn');
         this.foodItemsContainer = document.getElementById('foodItems');
+        
+        // 目安表の要素
+        this.referenceNameInput = document.getElementById('referenceName');
+        this.referencePeriodInput = document.getElementById('referencePeriod');
+        this.referenceLocationInput = document.getElementById('referenceLocation');
+        this.addReferenceBtn = document.getElementById('addReferenceBtn');
+        this.referenceItemsContainer = document.getElementById('referenceItems');
     }
 
     bindEvents() {
         this.addBtn.addEventListener('click', () => this.addFood());
+        this.addReferenceBtn.addEventListener('click', () => this.addReference());
         
-        [this.foodNameInput, this.storageLocationSelect, this.storagePeriodInput, this.expiryDateInput].forEach(input => {
+        [this.foodNameSelect, this.storageLocationSelect, this.storagePeriodInput, this.expiryDateInput].forEach(input => {
             input.addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') {
                     this.addFood();
@@ -28,7 +48,16 @@ class FoodExpiryManager {
             });
         });
 
+        [this.referenceNameInput, this.referencePeriodInput, this.referenceLocationInput].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.addReference();
+                }
+            });
+        });
+
         this.storagePeriodInput.addEventListener('input', () => this.calculateExpiryDate());
+        this.foodNameSelect.addEventListener('change', () => this.onFoodSelected());
     }
 
     calculateExpiryDate() {
@@ -41,7 +70,7 @@ class FoodExpiryManager {
     }
 
     addFood() {
-        const foodName = this.foodNameInput.value.trim();
+        const foodName = this.foodNameSelect.value;
         const storageLocation = this.storageLocationSelect.value;
         const storagePeriod = this.storagePeriodInput.value;
         const expiryDate = this.expiryDateInput.value;
@@ -75,7 +104,7 @@ class FoodExpiryManager {
     }
 
     clearInputs() {
-        this.foodNameInput.value = '';
+        this.foodNameSelect.value = '';
         this.storageLocationSelect.value = '';
         this.storagePeriodInput.value = '';
         this.expiryDateInput.value = '';
@@ -138,6 +167,185 @@ class FoodExpiryManager {
                 </div>
             `;
         }).join('');
+    }
+
+    getDefaultReferences() {
+        return [
+            { id: '1', name: 'にんじん', period: '1～2週間', location: '冷蔵庫（野菜室）' },
+            { id: '2', name: 'きゅうり', period: '4～5日', location: '冷蔵庫（野菜室）' },
+            { id: '3', name: 'トマト', period: '3～5日', location: '常温（追熟後は冷蔵）' },
+            { id: '4', name: 'キャベツ', period: '1～2週間', location: '冷蔵庫（野菜室）' },
+            { id: '5', name: 'レタス', period: '5～7日', location: '冷蔵庫（野菜室）' },
+            { id: '6', name: 'ピーマン', period: '7～10日', location: '冷蔵庫（野菜室）' },
+            { id: '7', name: '大根', period: '1～2週間', location: '冷蔵庫（野菜室）' },
+            { id: '8', name: 'ほうれん草', period: '3～5日', location: '冷蔵庫（野菜室）' },
+            { id: '9', name: '玉ねぎ', period: '2～3週間', location: '冷暗所（風通し良く）' },
+            { id: '10', name: 'じゃがいも', period: '2～3週間', location: '冷暗所（風通し良く）' },
+            { id: '11', name: 'ブロッコリー', period: '5～7日', location: '冷蔵庫（野菜室）' },
+            { id: '12', name: 'ナス', period: '4～5日', location: '冷蔵庫（野菜室）' }
+        ];
+    }
+
+    getDefaultFoods() {
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const nextWeek = new Date(today);
+        nextWeek.setDate(nextWeek.getDate() + 7);
+        const nextMonth = new Date(today);
+        nextMonth.setDate(nextMonth.getDate() + 30);
+
+        return [
+            {
+                id: '1',
+                name: 'にんじん',
+                location: '野菜室',
+                period: 14,
+                expiryDate: nextWeek.toISOString().split('T')[0],
+                addedDate: today.toISOString().split('T')[0]
+            },
+            {
+                id: '2',
+                name: 'きゅうり',
+                location: '野菜室',
+                period: 5,
+                expiryDate: tomorrow.toISOString().split('T')[0],
+                addedDate: today.toISOString().split('T')[0]
+            },
+            {
+                id: '3',
+                name: 'トマト',
+                location: '常温',
+                period: 5,
+                expiryDate: nextMonth.toISOString().split('T')[0],
+                addedDate: today.toISOString().split('T')[0]
+            }
+        ];
+    }
+
+    addReference() {
+        const name = this.referenceNameInput.value.trim();
+        const location = this.referenceLocationInput.value.trim();
+        const period = this.referencePeriodInput.value.trim();
+
+        if (!name || !location || !period) {
+            alert('すべての項目を入力してください');
+            return;
+        }
+
+        const reference = {
+            id: Date.now().toString(),
+            name: name,
+            period: period,
+            location: location
+        };
+
+        this.references.push(reference);
+        this.saveReferencesToStorage();
+        this.clearReferenceInputs();
+        this.renderReferences();
+    }
+
+    deleteReference(id) {
+        if (confirm('この食材の目安を削除しますか？')) {
+            this.references = this.references.filter(ref => ref.id !== id);
+            this.saveReferencesToStorage();
+            this.renderReferences();
+        }
+    }
+
+    clearReferenceInputs() {
+        this.referenceNameInput.value = '';
+        this.referenceLocationInput.value = '';
+        this.referencePeriodInput.value = '';
+    }
+
+    saveReferencesToStorage() {
+        localStorage.setItem('references', JSON.stringify(this.references));
+    }
+
+    renderReferences() {
+        this.referenceItemsContainer.innerHTML = this.references.map(ref => {
+            return `
+                <div class="reference-item">
+                    <span>${ref.name}</span>
+                    <span>${ref.location}</span>
+                    <span>${ref.period}</span>
+                    <button class="delete-reference-btn" onclick="foodManager.deleteReference('${ref.id}')">削除</button>
+                </div>
+            `;
+        }).join('');
+        
+        // 食材名プルダウンを更新
+        this.updateFoodNameOptions();
+    }
+
+    updateFoodNameOptions() {
+        const currentValue = this.foodNameSelect.value;
+        this.foodNameSelect.innerHTML = '<option value="">食材を選択</option>';
+        
+        this.references.forEach(ref => {
+            const option = document.createElement('option');
+            option.value = ref.name;
+            option.textContent = ref.name;
+            this.foodNameSelect.appendChild(option);
+        });
+        
+        // 現在の選択値を維持
+        if (currentValue) {
+            this.foodNameSelect.value = currentValue;
+        }
+    }
+
+    onFoodSelected() {
+        const selectedFood = this.foodNameSelect.value;
+        if (!selectedFood) {
+            this.storageLocationSelect.value = '';
+            this.storagePeriodInput.value = '';
+            return;
+        }
+
+        const reference = this.references.find(ref => ref.name === selectedFood);
+        if (reference) {
+            // 保存場所を設定（目安表の値をセレクトボックスの値にマッピング）
+            const locationMapping = {
+                '冷蔵庫（野菜室）': '野菜室',
+                '冷蔵庫': '冷蔵庫',
+                '冷凍庫': '冷凍庫',
+                '常温': '常温',
+                '常温（追熟後は冷蔵）': '常温',
+                '冷暗所（風通し良く）': '常温'
+            };
+            
+            const mappedLocation = locationMapping[reference.location] || reference.location;
+            this.storageLocationSelect.value = mappedLocation;
+            
+            // 保存期間を数値で抽出（例：「1～2週間」→ 14日、「3～5日」→ 5日）
+            const periodText = reference.period;
+            let days = this.extractDaysFromPeriod(periodText);
+            this.storagePeriodInput.value = days;
+            
+            // 賞味期限を自動計算
+            this.calculateExpiryDate();
+        }
+    }
+
+    extractDaysFromPeriod(periodText) {
+        // 「3～5日」のような形式から最大日数を抽出
+        const dayMatch = periodText.match(/(\d+)～?(\d+)?日/);
+        if (dayMatch) {
+            return dayMatch[2] ? parseInt(dayMatch[2]) : parseInt(dayMatch[1]);
+        }
+        
+        // 「1～2週間」のような形式から週を日に変換
+        const weekMatch = periodText.match(/(\d+)～?(\d+)?週間/);
+        if (weekMatch) {
+            const weeks = weekMatch[2] ? parseInt(weekMatch[2]) : parseInt(weekMatch[1]);
+            return weeks * 7;
+        }
+        
+        // その他の場合は7日をデフォルトとする
+        return 7;
     }
 }
 
