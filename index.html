@@ -4,17 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>賞味期限管理アプリ</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Food Expiry Manager は食材の賞味期限を簡単に記録・確認できるウェブアプリです。">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Food Expiry Manager">
+    <meta property="og:description" content="食材の賞味期限をまとめて管理し、うっかり消費期限切れを防ぎます。">
+    <meta property="og:url" content="https://food-expiry-manager.vercel.app/">
+    <meta property="og:image" content="https://food-expiry-manager.vercel.app/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Food Expiry Manager">
+    <meta name="twitter:description" content="食材の期限を見える化してフードロスを防ぐ賞味期限管理アプリ。">
+    <meta name="twitter:image" content="https://food-expiry-manager.vercel.app/og-image.png">
+    <link rel="canonical" href="https://food-expiry-manager.vercel.app/">
+    <link rel="stylesheet" href="style.v2.css">
 </head>
 <body>
     <div class="container">
-        <h1>賞味期限管理</h1>
+        <header class="page-header">
+            <div class="page-title">
+                <span class="page-title-icon" aria-hidden="true">🍽️</span>
+                <h1>フード・ライフカレンダー</h1>
+            </div>
+            <div class="date-badge" id="dateBadge">
+                <span id="dateBadgeDay" class="date-badge-day">--/--</span>
+                <span id="dateBadgeWeekday" class="date-badge-weekday">--</span>
+            </div>
+        </header>
         
         <div class="input-section">
+            <div class="input-label-row">
+                <span>食材名</span>
+                <span>入庫日</span>
+                <span>保存場所</span>
+                <span>保存期間</span>
+                <span>賞味期限</span>
+                <span class="input-label-placeholder"></span>
+            </div>
             <div class="input-row">
                 <select id="foodName" class="input-field">
                     <option value="">食材を選択</option>
                 </select>
+                <input type="date" id="addedDate" class="input-field" placeholder="入庫日">
                 <select id="storageLocation" class="input-field">
                     <option value="">保存場所を選択</option>
                     <option value="冷蔵庫">冷蔵庫</option>
@@ -22,8 +51,11 @@
                     <option value="常温">常温</option>
                     <option value="野菜室">野菜室</option>
                 </select>
-                <input type="number" id="storagePeriod" placeholder="保存期間（日）" class="input-field" min="1">
+                <input type="text" id="storagePeriodHint" class="input-field input-field--hint" placeholder="保存期間の目安" readonly>
                 <input type="date" id="expiryDate" class="input-field" placeholder="年/月/日">
+                <input type="hidden" id="storagePeriod">
+            </div>
+            <div class="input-actions">
                 <button id="addBtn" class="add-btn">追加</button>
             </div>
         </div>

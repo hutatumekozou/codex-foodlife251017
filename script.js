@@ -17,6 +17,8 @@ class FoodExpiryManager {
         this.updateFoodNameOptions(); // その後でプルダウンを更新
         this.render();
         this.updateExpiryStatus();
+        this.updateCurrentDate();
+        setInterval(() => this.updateCurrentDate(), 60000);
         setInterval(() => this.updateExpiryStatus(), 86400000);
     }
 
@@ -24,9 +26,13 @@ class FoodExpiryManager {
         this.foodNameSelect = document.getElementById('foodName');
         this.storageLocationSelect = document.getElementById('storageLocation');
         this.storagePeriodInput = document.getElementById('storagePeriod');
+        this.storagePeriodHintInput = document.getElementById('storagePeriodHint');
+        this.addedDateInput = document.getElementById('addedDate');
         this.expiryDateInput = document.getElementById('expiryDate');
         this.addBtn = document.getElementById('addBtn');
         this.foodItemsContainer = document.getElementById('foodItems');
+        this.dateBadgeDayElement = document.getElementById('dateBadgeDay');
+        this.dateBadgeWeekdayElement = document.getElementById('dateBadgeWeekday');
         
         // 目安表の要素
         this.referenceNameInput = document.getElementById('referenceName');
@@ -40,7 +46,7 @@ class FoodExpiryManager {
         this.addBtn.addEventListener('click', () => this.addFood());
         this.addReferenceBtn.addEventListener('click', () => this.addReference());
         
-        [this.foodNameSelect, this.storageLocationSelect, this.storagePeriodInput, this.expiryDateInput].forEach(input => {
+        [this.foodNameSelect, this.addedDateInput, this.storageLocationSelect, this.expiryDateInput].forEach(input => {
             input.addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') {
                     this.addFood();
@@ -48,6 +54,7 @@ class FoodExpiryManager {
             });
         });
 
+        this.addedDateInput.addEventListener('change', () => this.calculateExpiryDate());
         [this.referenceNameInput, this.referencePeriodInput, this.referenceLocationInput].forEach(input => {
             input.addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') {
@@ -56,26 +63,40 @@ class FoodExpiryManager {
             });
         });
 
-        this.storagePeriodInput.addEventListener('input', () => this.calculateExpiryDate());
         this.foodNameSelect.addEventListener('change', () => this.onFoodSelected());
     }
 
     calculateExpiryDate() {
         const storagePeriod = parseInt(this.storagePeriodInput.value);
         if (storagePeriod > 0) {
-            const today = new Date();
-            const expiryDate = new Date(today.getTime() + (storagePeriod * 24 * 60 * 60 * 1000));
+            const baseDate = this.addedDateInput.value ? new Date(this.addedDateInput.value) : new Date();
+            const expiryDate = new Date(baseDate.getTime() + (storagePeriod * 24 * 60 * 60 * 1000));
             this.expiryDateInput.value = expiryDate.toISOString().split('T')[0];
         }
     }
 
+    updateCurrentDate() {
+        if (!this.dateBadgeDayElement || !this.dateBadgeWeekdayElement) {
+            return;
+        }
+
+        const today = new Date();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const date = String(today.getDate()).padStart(2, '0');
+        const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
+        this.dateBadgeDayElement.textContent = `${month}/${date}`;
+        this.dateBadgeWeekdayElement.textContent = weekdays[today.getDay()];
+    }
+
     addFood() {
         const foodName = this.foodNameSelect.value;
+        const addedDate = this.addedDateInput.value;
         const storageLocation = this.storageLocationSelect.value;
         const storagePeriod = this.storagePeriodInput.value;
         const expiryDate = this.expiryDateInput.value;
 
-        if (!foodName || !storageLocation || !storagePeriod || !expiryDate) {
+        if (!foodName || !addedDate || !storageLocation || !storagePeriod || !expiryDate) {
             alert('すべての項目を入力してください');
             return;
         }
@@ -86,7 +107,7 @@ class FoodExpiryManager {
             location: storageLocation,
             period: parseInt(storagePeriod),
             expiryDate: expiryDate,
-            addedDate: new Date().toISOString().split('T')[0]
+            addedDate: addedDate
         };
 
         this.foods.push(food);
@@ -105,8 +126,10 @@ class FoodExpiryManager {
 
     clearInputs() {
         this.foodNameSelect.value = '';
+        this.addedDateInput.value = '';
         this.storageLocationSelect.value = '';
         this.storagePeriodInput.value = '';
+        this.storagePeriodHintInput.value = '';
         this.expiryDateInput.value = '';
     }
 
@@ -302,6 +325,8 @@ class FoodExpiryManager {
         if (!selectedFood) {
             this.storageLocationSelect.value = '';
             this.storagePeriodInput.value = '';
+            this.storagePeriodHintInput.value = '';
+            this.expiryDateInput.value = '';
             return;
         }
 
@@ -324,6 +349,11 @@ class FoodExpiryManager {
             const periodText = reference.period;
             let days = this.extractDaysFromPeriod(periodText);
             this.storagePeriodInput.value = days;
+            this.storagePeriodHintInput.value = periodText;
+            
+            if (!this.addedDateInput.value) {
+                this.addedDateInput.value = new Date().toISOString().split('T')[0];
+            }
             
             // 賞味期限を自動計算
             this.calculateExpiryDate();
